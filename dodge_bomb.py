@@ -2,6 +2,7 @@ import os
 import pygame as pg
 import random
 import sys
+import time
 
 
 WIDTH, HEIGHT = 1100, 650
@@ -22,6 +23,20 @@ def check_bound(rect: pg.rect) -> tuple[bool, bool]:
 
     return yoko, tate
 
+def gameover(screen: pg.Surface) -> None:
+    go_sc = pg.Surface((WIDTH, HEIGHT))  # 黒い短形を絵画するための空のSurfaceを作成
+    go_sc.set_alpha(255)  # 透明度の設定
+    go_txt = pg.font.Font(None, 80)  # フォントSurfaceの作成
+    txt = go_txt.render("Game Over", True, (255, 255, 255))  # 文字の色等の設定
+    go_sc.blit(txt, [(WIDTH / 2) - 150 , (HEIGHT / 2) - 20])  # Surfaceにbilt
+    go_img = pg.image.load("fig/8.png")  # こうかとんSurfaceの作成
+    go_sc.blit(go_img, [(WIDTH / 2) - 200, (HEIGHT / 2) - 25])  # 1個目をSurfaceにbilt
+    go_sc.blit(go_img, [(WIDTH / 2) + 160, (HEIGHT / 2) - 25])  # 2個目をSurfaceにbilt
+    screen.blit(go_sc, [0, 0])  # Surfaceをscreenにbilt
+    pg.display.update() 
+    time.sleep(5)
+
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -33,8 +48,8 @@ def main():
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
     bb_rct = bb_img.get_rect()
-    bb_rct.centerx = random.randint(0, 1100)
-    bb_rct.centery = random.randint(0, 650)
+    bb_rct.centerx = random.randint(0, 1099)
+    bb_rct.centery = random.randint(0, 649)
     clock = pg.time.Clock()
     tmr = 0
     vx = +5
@@ -45,7 +60,9 @@ def main():
                 return
 
         if kk_rct.colliderect(bb_rct):
+            gameover(screen)
             return
+        
         screen.blit(bg_img, [0, 0]) 
 
         key_lst = pg.key.get_pressed()
