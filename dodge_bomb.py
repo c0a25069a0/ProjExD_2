@@ -47,14 +47,31 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
     bb_accs = [a for a in range(1, 11)]  # 番号のリスト
     return bb_imgs, bb_accs
 
+def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
+    kk_img0 = pg.image.load("fig/3.png")  # 左向きの元画像
+    kk_img = pg.transform.flip(kk_img0, True, False)  # 左右反転した右向き画像
+    kk_dict = {
+        (0, 0): pg.transform.rotozoom(kk_img0, 0, 0.9),      # 静止（左向き）
+        (-5, 0): pg.transform.rotozoom(kk_img0, 0, 0.9),     # 左
+        (-5, -5): pg.transform.rotozoom(kk_img0, -45, 0.9),  # 左上
+        (-5, +5): pg.transform.rotozoom(kk_img0, 45, 0.9),   # 左下
+        (+5, 0): pg.transform.rotozoom(kk_img, 0, 0.9),      # 右
+        (+5, -5): pg.transform.rotozoom(kk_img, 45, 0.9),    # 右上
+        (+5, +5): pg.transform.rotozoom(kk_img, -45, 0.9),   # 右下
+        (0, -5): pg.transform.rotozoom(kk_img, 90, 0.9),     # 上
+        (0, +5): pg.transform.rotozoom(kk_img, -90, 0.9),    # 下
+    }
+    return kk_dict
+
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
     bg_img = pg.image.load("fig/pg_bg.jpg")    
-    kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
+    kk_imgs = get_kk_imgs()  # 方向ごとの画像辞書を取得
+    kk_img = kk_imgs[(0, 0)]  # 最初は静止時の画像にしておく
     kk_rct = kk_img.get_rect()
-    kk_rct.center = 300, 200
+    kk_rct.center = 300, 20
     tmr = 0
     vx = +5
     vy = +5
@@ -96,6 +113,7 @@ def main():
             if key_lst[key]:
                 sum_mv[0] += move[0]
                 sum_mv[1] += move[1]
+        kk_img = kk_imgs[tuple(sum_mv)]
         kk_rct.move_ip(sum_mv)
         bb_rct.move_ip(avx, avy)
         bb_rct.width = bb_img.get_rect().width
