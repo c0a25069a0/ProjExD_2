@@ -7,21 +7,21 @@ import time
 
 WIDTH, HEIGHT = 1100, 650
 DELTA = {
-    pg.K_UP:(0, -5), 
-    pg.K_DOWN:(0, +5), 
-    pg.K_LEFT:(-5, 0), 
-    pg.K_RIGHT:(+5, 0)
+    pg.K_UP:(0, -5),  # 上のキーが押されたときの動く値
+    pg.K_DOWN:(0, +5),  # 下のキーが押されたときの動く値
+    pg.K_LEFT:(-5, 0),  # 左のキーが押されたときの動く値
+    pg.K_RIGHT:(+5, 0)  # 右のキーが押されたときの動く値
 }
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 def check_bound(rect: pg.rect) -> tuple[bool, bool]:
-    yoko, tate = True, True
+    yoko, tate = True, True  # 最初はどちらもTrueに設定、はみ出していたらFalseに変更
     if rect.left < 0 or WIDTH < rect.right:
         yoko = False
     if rect.top < 0 or HEIGHT < rect.bottom:
         tate = False
 
-    return yoko, tate
+    return yoko, tate  # 横と縦ではみ出していないかのboolを返す
 
 def gameover(screen: pg.Surface) -> None:
     go_sc = pg.Surface((WIDTH, HEIGHT))  # 黒い短形を絵画するための空のSurfaceを作成
@@ -66,19 +66,19 @@ def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
-    screen = pg.display.set_mode((WIDTH, HEIGHT))
-    bg_img = pg.image.load("fig/pg_bg.jpg")    
+    screen = pg.display.set_mode((WIDTH, HEIGHT))  # スクリーンの設定
+    bg_img = pg.image.load("fig/pg_bg.jpg")  # 背景をロード
     kk_imgs = get_kk_imgs()  # 方向ごとの画像辞書を取得
     kk_img = kk_imgs[(0, 0)]  # 最初は静止時の画像にしておく
-    kk_rct = kk_img.get_rect()
-    kk_rct.center = 300, 20
-    tmr = 0
+    kk_rct = kk_img.get_rect()  # こうかとんのrectを取得
+    kk_rct.center = 300, 20  # 中心を設定
+    tmr = 0  # タイマー
     vx = +5
     vy = +5
     bb = init_bb_imgs()
-    bb_imgs = bb[0]
-    bb_accs = bb[1]
-    bb_img = bb_imgs[0]
+    bb_imgs = bb[0]  # Surfaceのリスト
+    bb_accs = bb[1]  # レベルの数のリスト
+    bb_img = bb_imgs[0]  # 最初は0のSurfaceを設定
     bb_rct = bb_img.get_rect()
     bb_rct.centerx = random.randint(0, 1099)
     bb_rct.centery = random.randint(0, 649)
@@ -98,8 +98,8 @@ def main():
 
         key_lst = pg.key.get_pressed()
         bb_img = bb_imgs[min(tmr//500, 9)]
-        avx = vx*bb_accs[min(tmr//500, 9)]
-        avy = vy*bb_accs[min(tmr//500, 9)]
+        avx = vx * bb_accs[min(tmr//500, 9)]
+        avy = vy * bb_accs[min(tmr//500, 9)]
         sum_mv = [0, 0]
         # if key_lst[pg.K_UP]:
         #     sum_mv[1] -= 5
