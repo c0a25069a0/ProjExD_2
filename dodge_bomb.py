@@ -36,24 +36,38 @@ def gameover(screen: pg.Surface) -> None:
     pg.display.update() 
     time.sleep(5)
 
+def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
+    bb_imgs = []  # 空のリストを作る
+    for r in range(1, 11):
+        bb_img = pg.Surface((20*r, 20*r))  # Surfaceを作成、rでだんだん大きくする
+        bb_img.set_alpha(255)
+        pg.draw.circle(bb_img, (255, 0, 0), (10*r, 10*r), 10*r)  # Surfaceに円を絵画
+        bb_img.set_colorkey((0, 0, 0))
+        bb_imgs.append(bb_img)  # リストにアペンド
+    bb_accs = [a for a in range(1, 11)]  # 番号のリスト
+    return bb_imgs, bb_accs
+
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
-    bb_img = pg.Surface((20, 20))
-    pg.draw.circle(bb_img, (255, 0, 0), (10, 10), 10)
-    bb_img.set_colorkey((0, 0, 0))
     bg_img = pg.image.load("fig/pg_bg.jpg")    
     kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
+    tmr = 0
+    vx = +5
+    vy = +5
+    bb = init_bb_imgs()
+    bb_imgs = bb[0]
+    bb_accs = bb[1]
+    bb_img = bb_imgs[0]
     bb_rct = bb_img.get_rect()
     bb_rct.centerx = random.randint(0, 1099)
     bb_rct.centery = random.randint(0, 649)
     clock = pg.time.Clock()
-    tmr = 0
-    vx = +5
-    vy = +5
+    
+
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT: 
@@ -66,6 +80,9 @@ def main():
         screen.blit(bg_img, [0, 0]) 
 
         key_lst = pg.key.get_pressed()
+        bb_img = bb_imgs[min(tmr//500, 9)]
+        avx = vx*bb_accs[min(tmr//500, 9)]
+        avy = vy*bb_accs[min(tmr//500, 9)]
         sum_mv = [0, 0]
         # if key_lst[pg.K_UP]:
         #     sum_mv[1] -= 5
@@ -80,7 +97,9 @@ def main():
                 sum_mv[0] += move[0]
                 sum_mv[1] += move[1]
         kk_rct.move_ip(sum_mv)
-        bb_rct.move_ip(vx, vy)
+        bb_rct.move_ip(avx, avy)
+        bb_rct.width = bb_img.get_rect().width
+        bb_rct.height = bb_img.get_rect().height
         if check_bound(kk_rct) != (True, True):
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])
         yoko, tate = check_bound(bb_rct)
