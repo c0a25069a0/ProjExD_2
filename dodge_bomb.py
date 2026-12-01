@@ -73,15 +73,15 @@ def main():
     kk_rct = kk_img.get_rect()  # こうかとんのrectを取得
     kk_rct.center = 300, 20  # 中心を設定
     tmr = 0  # タイマー
-    vx = +5
-    vy = +5
-    bb = init_bb_imgs()
+    vx = +5  # 右方向に動くスピード・向き
+    vy = +5  # 左方向に動くスピード・向き
+    bb = init_bb_imgs()  # Surfaceのリストとレベルの数のリストを取得
     bb_imgs = bb[0]  # Surfaceのリスト
     bb_accs = bb[1]  # レベルの数のリスト
     bb_img = bb_imgs[0]  # 最初は0のSurfaceを設定
-    bb_rct = bb_img.get_rect()
-    bb_rct.centerx = random.randint(0, 1099)
-    bb_rct.centery = random.randint(0, 649)
+    bb_rct = bb_img.get_rect()  # 弾のrectを取得
+    bb_rct.centerx = random.randint(0, 1099)  # 横の位置をランダムに
+    bb_rct.centery = random.randint(0, 649)   # 縦の位置をランダムに
     clock = pg.time.Clock()
     
 
