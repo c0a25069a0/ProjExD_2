@@ -13,6 +13,14 @@ DELTA = {
 }
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
+def check_bound(rect: pg.rect) -> tuple[bool, bool]:
+    yoko, tate = True, True
+    if rect.left < 0 or WIDTH < rect.right:
+        yoko = False
+    if rect.top < 0 or HEIGHT < rect.bottom:
+        tate = False
+
+    return yoko, tate
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -29,6 +37,8 @@ def main():
     bb_rct.centery = random.randint(0, 650)
     clock = pg.time.Clock()
     tmr = 0
+    vx = +5
+    vy = +5
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT: 
@@ -49,11 +59,15 @@ def main():
             if key_lst[key]:
                 sum_mv[0] += move[0]
                 sum_mv[1] += move[1]
-
-        vx = +5
-        vy = +5
         kk_rct.move_ip(sum_mv)
         bb_rct.move_ip(vx, vy)
+        if check_bound(kk_rct) != (True, True):
+            kk_rct.move_ip(-sum_mv[0], -sum_mv[1])
+        yoko, tate = check_bound(bb_rct)
+        if not yoko:
+            vx *= -1
+        if not tate:
+            vy *= -1
         screen.blit(kk_img, kk_rct)
         screen.blit(bb_img, bb_rct)
         pg.display.update()
